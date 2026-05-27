@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩻 Radiology Ultra Premium - Flashcards Optimizado</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+        *{margin:0;padding:0;box-sizing:border-box}
+        
+        body{
+            font-family:'Inter',sans-serif;
+            background:linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height:100vh;
+            padding:20px;
+            overflow-x:hidden;
+            color: #f8fafc;
+        }
+        
+        .container{max-width:1600px;margin:0 auto}
+        
+        .header{
+            background:rgba(15, 23, 42, 0.85);
+            backdrop-filter:blur(10px);
+            border-radius:20px;
+            padding:30px;
+            margin-bottom:25px;
+            box-shadow:0 20px 60px rgba(34, 211, 238, 0.1);
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border:1px solid rgba(34, 211, 238, 0.2)
+        }
+        
+        .header h1{
+            color:#22d3ee;
+            font-size:32px;
+            font-family:'Space Grotesk',sans-serif;
+            font-weight:700;
+            letter-spacing:-1px
+        }
+        
+        .header-tabs{display:flex;gap:12px}
+        
+        .tab-btn{
+            padding:12px 24px;
+            background:rgba(30, 41, 59, 0.6);
+            border:2px solid rgba(34, 211, 238, 0.2);
+            border-radius:12px;
+            cursor:pointer;
+            font-weight:600;
+            font-size:13px;
+            transition:all .3s cubic-bezier(.4,0,.2,1);
+            color:#22d3ee;
+            text-transform:uppercase;
+            letter-spacing:.5px
+        }
+        
+        .tab-btn:hover{
+            transform:translateY(-2px);
+            box-shadow:0 8px 20px rgba(34, 211, 238, 0.2)
+        }
+        
+        .tab-btn.active{
+            background:linear-gradient(135deg,#0d9488,#22d3ee);
+            color:white;
+            border-color:transparent;
+            box-shadow:0 10px 30px rgba(13, 148, 136, 0.4)
+        }
+        
+        .stats-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+            gap:18px;
+            margin-bottom:25px
+        }
+        
+        .stat-card{
+            background:rgba(30, 41, 59, 0.4);
+            backdrop-filter:blur(10px);
+            padding:24px;
+            border-radius:16px;
+            text-align:center;
+            box-shadow:0 10px 40px rgba(34, 211, 238, 0.1);
+            border:1px solid rgba(34, 211, 238, 0.2);
+            transition:all .4s cubic-bezier(.4,0,.2,1)
+        }
+        
+        .stat-card:hover{
+            transform:translateY(-8px);
+            box-shadow:0 20px 60px rgba(13, 148, 136, 0.25)
+        }
+        
+        .stat-value{
+            font-size:36px;
+            font-weight:700;
+            background:linear-gradient(135deg,#22d3ee,#0d9488);
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            background-clip:text;
+            font-family:'Space Grotesk',sans-serif
+        }
+        
+        .stat-label{
+            font-size:11px;
+            color:#94a3b8;
+            margin-top:8px;
+            text-transform:uppercase;
+            letter-spacing:1px;
+            font-weight:600
+        }
+        
+        .main-layout{
+            display:grid;
+            grid-template-columns:320px 1fr;
+            gap:25px;
+            margin-bottom:25px
+        }
+        
+        .sidebar{
+            background:rgba(30, 41, 59, 0.95);
+            backdrop-filter:blur(10px);
+            border-radius:20px;
+            padding:25px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.3);
+            border:1px solid rgba(255,255,255,0.1);
+            height:fit-content;
+            max-height:85vh;
+            overflow-y:auto
+        }
+        
+        .sidebar h3{
+            color:#22d3ee;
+            font-size:13px;
+            margin-bottom:15px;
+            text-transform:uppercase;
+            letter-spacing:1.2px;
+            font-weight:700
+        }
+        
+        .search-input{
+            width:100%;
+            padding:14px 16px;
+            border:2px solid #334155;
+            border-radius:12px;
+            margin-bottom:20px;
+            font-size:14px;
+            transition:all .3s;
+            font-family:'Inter',sans-serif;
+            background:#1e293b;
+            color: white;
+        }
+        
+        .search-input:focus{
+            outline:0;
+            border-color:#22d3ee;
+            box-shadow:0 0 0 4px rgba(34, 211, 238, 0.2)
+        }
+        
+        .category-filters{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            margin-bottom:20px;
+            max-height:250px;
+            overflow-y:auto
+        }
+        
+        .category-btn{
+            padding:10px 14px;
+            border:1.5px solid #334155;
+            background:#1e293b;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:12px;
+            transition:all .3s cubic-bezier(.4,0,.2,1);
+            text-align:left;
+            font-weight:500;
+            color:#94a3b8
+        }
+        
+        .category-btn:hover{
+            border-color:#22d3ee;
+            color:#22d3ee;
+            background:#334155
+        }
+        
+        .category-btn.active{
+            background:linear-gradient(135deg,#0d9488,#22d3ee);
+            color:white;
+            border-color:transparent;
+            box-shadow:0 4px 12px rgba(34, 211, 238, 0.3)
+        }
+        
+        .mode-buttons{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+        
+        .mode-btn{
+            padding:13px;
+            border:none;
+            border-radius:12px;
+            cursor:pointer;
+            font-weight:600;
+            font-size:12px;
+            transition:all .3s cubic-bezier(.4,0,.2,1);
+            text-transform:uppercase;
+            letter-spacing:.5px;
+            font-family:'Inter',sans-serif
+        }
+        
+        .mode-btn.primary{
+            background:linear-gradient(135deg,#0d9488,#22d3ee);
+            color:white;
+            box-shadow:0 8px 25px rgba(34, 211, 238, 0.3)
+        }
+        
+        .mode-btn.primary:hover{
+            transform:translateY(-3px);
+            box-shadow:0 12px 35px rgba(34, 211, 238, 0.4)
+        }
+        
+        .mode-btn.secondary{
+            background:#334155;
+            color:#22d3ee;
+            border:1.5px solid #475569;
+            transition:all .3s
+        }
+        
+        .mode-btn.secondary:hover{
+            border-color:#22d3ee;
+            background:#475569;
+            transform:translateY(-2px)
+        }
+        
+        .content{
+            background:rgba(30, 41, 59, 0.95);
+            backdrop-filter:blur(10px);
+            border-radius:20px;
+            padding:35px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.3);
+            border:1px solid rgba(255,255,255,0.1)
+        }
+        
+        .tab-content{display:none}
+        .tab-content.active{display:block;animation:fadeIn .4s ease-in-out}
+        
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        
+        .study-mode{display:flex;flex-direction:column;gap:25px}
+        
+        .progress-bar{
+            width:100%;
+            height:8px;
+            background:#334155;
+            border-radius:10px;
+            overflow:hidden;
+            margin-bottom:20px
+        }
+        
+        .progress-fill{
+            height:100%;
+            background:linear-gradient(90deg,#0d9488,#22d3ee,#38bdf8);
+            transition:width .4s cubic-bezier(.4,0,.2,1);
+            box-shadow:0 0 20px rgba(34, 211, 238, 0.4)
+        }
+
+        /* ========================================================= */
+        /* SISTEMA DE ANIMACIÓN 3D FLUIDA HABILITADA POR HARDWARE  */
+        /* ========================================================= */
+        .flashcard-stage {
+            perspective: 1200px;
+            width: 100%;
+            min-height: 440px;
+            background: transparent;
+        }
+        
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            min-height: 440px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+        
+        /* Rotación fluida en el eje Y */
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            min-height: 440px;
+            padding: 40px 30px;
+            border-radius: 24px;
+            backface-visibility: hidden; /* Oculta la cara reversa automáticamente */
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+            border: 2px solid #334155;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            /* Forzar el procesamiento por GPU */
+            transform: translateZ(0);
+        }
+
+        .card-face-back {
+            transform: rotateY(180deg) translateZ(0);
+            border-color: #0d9488;
+        }
+        
+        .card-word {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 25px;
+            color: #22d3ee;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .card-category {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            background: rgba(34, 211, 238, 0.1);
+            color: #22d3ee;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+        
+        .flip-hint {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: auto;
+            font-weight: 500;
+        }
+        
+        .card-translation {
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 1.7;
+            text-align: left;
+            width: 100%;
+            max-width: 650px;
+            white-space: pre-line;
+            color: #e2e8f0;
+        }
+        
+        .controls{
+            display:flex;
+            gap:12px;
+            justify-content:center;
+            flex-wrap:wrap
+        }
+        
+        .btn{
+            padding:13px 22px;
+            border:none;
+            border-radius:12px;
+            cursor:pointer;
+            font-weight:600;
+            font-size:12px;
+            text-transform:uppercase;
+            transition:all .2s ease;
+            letter-spacing:.5px;
+            font-family:'Inter',sans-serif;
+            box-shadow:0 6px 20px rgba(0,0,0,.12)
+        }
+        
+        .btn:hover{
+            transform:translateY(-2px);
+            box-shadow:0 10px 30px rgba(0,0,0,.2)
+        }
+        
+        .btn-again{ background: linear-gradient(135deg,#ef4444,#dc2626); color:white }
+        .btn-hard{ background: linear-gradient(135deg,#f97316,#ea580c); color:white }
+        .btn-good{ background: linear-gradient(135deg,#10b981,#059669); color:white }
+        .btn-easy{ background: linear-gradient(135deg,#06b6d4,#0891b2); color:white }
+        .btn-aleatorio{ background: linear-gradient(135deg,#8b5cf6,#7c3aed); color:white }
+        
+        .navigation{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-top:25px;
+            padding-top:20px;
+            border-top:1px solid #334155
+        }
+        
+        .nav-btn{
+            padding:11px 20px;
+            background:#1e293b;
+            border:1.5px solid #334155;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:600;
+            color:#22d3ee;
+            transition:all .2s ease;
+            font-size:12px;
+            text-transform:uppercase;
+            letter-spacing:.5px;
+        }
+        
+        .nav-btn:hover:not(:disabled){
+            background:linear-gradient(135deg,#0d9488,#22d3ee);
+            color:white;
+            border-color:transparent;
+        }
+        
+        .nav-btn:disabled{ opacity:.3; cursor:not-allowed }
+        
+        .progressText{ color:#22d3ee; font-size:13px; font-weight:600 }
+        
+        .list-mode{ max-height:600px; overflow-y:auto }
+        
+        .word-item{
+            display:flex;
+            justify-content:space-between;
+            padding:18px;
+            border-bottom:1px solid #334155;
+            cursor:pointer;
+            transition:all .2s ease;
+            border-radius:10px;
+            margin-bottom:8px;
+            background: #1e293b;
+        }
+        
+        .word-item:hover{
+            background: #24334d;
+        }
+        
+        .word-name{ font-weight:700; color:#22d3ee; font-size:16px }
+        .word-trans{ color:#94a3b8; font-size:13px; margin-top:8px; white-space: pre-line; }
+        
+        .stats-advanced{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:18px;
+            margin-bottom:25px
+        }
+        
+        .advanced-stat{
+            background: rgba(30, 41, 59, 0.5);
+            padding:20px;
+            border-radius:16px;
+            border-left:4px solid #22d3ee;
+        }
+        
+        .advanced-stat-value{
+            font-size:28px;
+            font-weight:700;
+            color: #22d3ee;
+            font-family:'Space Grotesk',sans-serif
+        }
+        
+        .advanced-stat-label{
+            font-size:12px;
+            color:#94a3b8;
+            margin-top:8px;
+            text-transform:uppercase;
+            font-weight:600
+        }
+        
+        .category-breakdown{
+            background:#1e293b;
+            padding:20px;
+            border-radius:16px;
+            margin-top:20px;
+            max-height:400px;
+            overflow-y:auto;
+            border:1px solid #334155
+        }
+        
+        .category-row{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:12px 0;
+            border-bottom:1px solid #334155;
+        }
+        
+        .category-name{ font-weight:700; color:#f8fafc; min-width:150px; font-size:13px }
+        .category-stats{ display:flex; gap:20px; font-size:12px; color:#94a3b8 }
+        .chart-container{ position:relative; height:300px; margin-bottom:30px }
+        
+        @media (max-width:768px){
+            .main-layout{grid-template-columns:1fr}
+            .sidebar{max-height:none}
+            .flashcard-stage, .flashcard, .card-face{min-height:380px}
+            .card-word{font-size:24px}
+            .header{flex-direction:column;gap:20px}
+        }
+        
+        ::-webkit-scrollbar{width:8px}
+        ::-webkit-scrollbar-track{background:#0f172a}
+        ::-webkit-scrollbar-thumb{background:#22d3ee;border-radius:10px}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩻 Banco Masivo de Proyecciones RX</h1>
+            <div class="header-tabs">
+                <button class="tab-btn active" onclick="switchTab('study')">📚 Estudio</button>
+                <button class="tab-btn" onclick="switchTab('stats')">📊 Estadísticas</button>
+                <button class="tab-btn" onclick="switchTab('progress')">📈 Progreso</button>
+            </div>
+        </div>
+
+        <div id="study" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">📚 Total Proyecciones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div class="stat-label">✅ Memorizadas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="accuracyPercent">0%</div>
+                    <div class="stat-label">🎯 Retención</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="sessionCount">0</div>
+                    <div class="stat-label">⚡ Sesión</div>
+                </div>
+            </div>
+
+            <div class="main-layout">
+                <div class="sidebar">
+                    <h3>🔍 Buscar Proyección</h3>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Ej: Tórax, AP, Cadera, Trauma..." autocomplete="off">
+                    
+                    <h3 style="margin-top:22px">📂 Región / Especialidad</h3>
+                    <div class="category-filters" id="categoryFilters"></div>
+
+                    <div style="margin-top:22px">
+                        <h3>🎮 Controles</h3>
+                        <div class="mode-buttons">
+                            <button class="mode-btn primary" onclick="setStudyMode()">▶ Modo Estudio</button>
+                            <button class="mode-btn secondary" onclick="setListMode()">📋 Lista de Proyecciones</button>
+                            <button class="mode-btn secondary" onclick="resetProgress()">🔄 Reiniciar Todo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <div id="studyMode" class="study-mode">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+
+                        <div class="flashcard-stage">
+                            <div class="flashcard" id="mainCard" onclick="flipCard()">
+                                <div class="card-face">
+                                    <div class="card-category" id="cardCategory"></div>
+                                    <div class="card-word" id="cardWord"></div>
+                                    <div class="flip-hint">💡 Clic en la tarjeta para revelar Indicaciones y Posición Médica</div>
+                                </div>
+                                <div class="card-face card-face-back">
+                                    <div class="card-translation" id="cardTranslation"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn btn-again" onclick="markCard('again')">🔴 Olvidado</button>
+                            <button class="btn btn-hard" onclick="markCard('hard')">🟠 Difícil</button>
+                            <button class="btn btn-good" onclick="markCard('good')">🟢 Bien</button>
+                            <button class="btn btn-easy" onclick="markCard('easy')">🔵 Dominado</button>
+                            <button class="btn btn-aleatorio" onclick="shuffleCards()">🔀 Mezclar</button>
+                        </div>
+
+                        <div class="navigation">
+                            <button class="nav-btn" id="prevBtn" onclick="previousCard()">⬅ Anterior</button>
+                            <span class="progressText" id="progressText"></span>
+                            <button class="nav-btn" id="nextBtn" onclick="nextCard()">Siguiente ➜</button>
+                        </div>
+                    </div>
+
+                    <div id="listMode" style="display:none">
+                        <div class="list-mode" id="wordList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <h2 style="margin-bottom:25px;color:white;font-size:28px;font-family:'Space Grotesk',sans-serif;">📊 Diagnóstico de Aprendizaje</h2>
+            <div class="stats-advanced">
+                <div class="advanced-stat">
+                    <div class="advanced-stat-value" id="totalWords">0</div>
+                    <div class="advanced-stat-label">🩻 Evaluadas en Sesión</div>
+                </div>
+                <div class="advanced-stat">
+                    <div class="advanced-stat-value" id="correctWords">0</div>
+                    <div class="advanced-stat-label">✅ Retenidas Correctamente</div>
+                </div>
+                <div class="advanced-stat">
+                    <div class="advanced-stat-value" id="accuracy">0%</div>
+                    <div class="advanced-stat-label">🎯 Tasa de Precisión</div>
+                </div>
+                <div class="advanced-stat">
+                    <div class="advanced-stat-value" id="masteryRate">0%</div>
+                    <div class="advanced-stat-label">👑 Dominio Absoluto del Banco</div>
+                </div>
+            </div>
+
+            <div style="background:rgba(30, 41, 59, 0.95);border-radius:20px;padding:25px;border:1px solid rgba(255,255,255,0.1)">
+                <h3 style="margin-bottom:20px;color:#22d3ee;font-size:16px;font-weight:700">📈 Métricas por Categoría Anatómica</h3>
+                <div class="category-breakdown" id="categoryStats"></div>
+            </div>
+        </div>
+
+        <div id="progress" class="tab-content">
+            <h2 style="margin-bottom:25px;color:white;font-size:28px;font-family:'Space Grotesk',sans-serif;">📈 Curva Analítica de Retención</h2>
+            <div style="background:rgba(30, 41, 59, 0.95);border-radius:20px;padding:30px;border:1px solid rgba(255,255,255,0.1)">
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== BASE DE DATOS UNIFICADA DESDE TUS ARCHIVOS CSV ======
+        const FLASHCARDS = [
+            { word: "PA Tórax (Pediátrica)", category: "Tórax", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Neumonía, tos obstructiva, disnea; evaluación pediátrica.\n• Posición del paciente: PA erecto." },
+            { word: "Lateral Tórax (Trauma)", category: "Tórax", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Complemento de campos pulmonares, derrames ocultos; evaluación de trauma torácico.\n• Posición del paciente: Lateral estricta." },
+            { word: "AP Supino Abdomen (Portátil)", category: "Abdomen", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Dolor abdominal agudo, sospecha de oclusión o perforación; evaluación portátil en cama.\n• Posición del paciente: Supino." },
+            { word: "AP Lumbar (Bilateral)", category: "Columna Lumbar", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Lumbalgia crónica, discopatías, pinzamientos; evaluación bilateral estructural.\n• Posición del paciente: AP." },
+            { word: "Lateral Lumbar (Postquirúrgica)", category: "Columna Lumbar", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Dolor lumbar persistentemente alto, control de material de osteosíntesis; evaluación postquirúrgica.\n• Posición del paciente: Lateral." },
+            { word: "AP Rodilla (En Carga)", category: "Rodilla", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Evaluación de espacios articulares, artrosis, desajustes mecánicos; evaluación en carga (bipedestación).\n• Posición del paciente: AP de pie." },
+            { word: "Lateral Rodilla (Urgencias)", category: "Rodilla", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Trauma agudo, derrames de grasa intraarticular (lipohemartrosis); evaluación en urgencias.\n• Posición del paciente: Lateral." },
+            { word: "Mortise de Tobillo (De Control)", category: "Tobillo", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Esguince grave, evaluación de la mortaja tibioperoneoastragalina; evaluación de control quirúrgico.\n• Posición del paciente: Rotación interna de 15-20°." },
+            { word: "AP Pie (Adulto)", category: "Pie", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Fracturas óseas de metatarsos o falanges, cuerpos extraños; evaluación estándar del adulto.\n• Posición del paciente: AP apoyando planta." },
+            { word: "PA Muñeca (Pediátrica)", category: "Muñeca", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Trauma distal de radio/cúbito, valoración de edad ósea; evaluación pediátrica.\n• Posición del paciente: PA pronada." },
+            { word: "Waters de Cráneo (Trauma)", category: "Cráneo y Cara", trans: "• Frecuencia Médica: Muy Alta\n• Indicaciones principales: Sinusitis aguda, fracturas del suelo de la órbita (blow-out); evaluación de trauma facial.\n• Posición del paciente: Mentón elevado apoyado en el receptor." },
+            { word: "Odontoides Cervical (Portátil)", category: "Columna Cervical", trans: "• Frecuencia Médica: Alta\n• Indicaciones principales: Sospecha de fractura de la apófisis odontoides de C2, trauma cervical; evaluación portátil inmovilizada.\n• Posición del paciente: Boca abierta (o variante AP)." },
+            { word: "AP Pelvis (Bilateral)", category: "Pelvis y Cadera", trans: "• Frecuencia Médica: Alta\n• Indicaciones principales: Trauma pélvico de alto impacto, fractura de cadera; evaluación bilateral simétrica.\n• Posición del paciente: AP con rotación interna de pies." },
+            { word: "Y Escapular de Hombro (Urgencias)", category: "Hombro", trans: "• Frecuencia Médica: Alta\n• Indicaciones principales: Luxación anterior o posterior de la cabeza humeral, fracturas de escápula; evaluación de urgencias.\n• Posición del paciente: Oblicua OAD u OPI." },
+            { word: "CC Cranio-Caudal (Control)", category: "Mamografía", trans: "• Frecuencia Médica: Alta\n• Indicaciones principales: Tamizaje de cáncer de mama, microcalcificaciones; evaluación de control anual.\n• Posición del paciente: Compresión cráneo-caudal." },
+            { word: "MLO Mediomedial Oblicua (Adulto)", category: "Mamografía", trans: "• Frecuencia Médica: Alta\n• Indicaciones principales: Visualización del cuadrante superior externo y tejido axilar; evaluación estándar del adulto.\n• Posición del paciente: Oblicua a 45°." },
+            { word: "Caldwell (Pediátrica)", category: "Cráneo y Cara", trans: "• Tipo: Especializado\n• Indicaciones: Senos frontales y etmoidales, órbitas, trauma facial; evaluación pediátrica.\n• Posición del paciente: PA con angulación caudal de 15°." },
+            { word: "Waters (Dinámica)", category: "Cráneo y Cara", trans: "• Tipo: Especializado\n• Indicaciones: Niveles hidroaéreos en senos maxilares; evaluación dinámica.\n• Posición del paciente: Mentón elevado, extensión de cuello." },
+            { word: "Towne (Bilateral)", category: "Cráneo y Cara", trans: "• Tipo: Estándar\n• Indicaciones: Región occipital, peñascos temporales, fracturas de la fosa posterior; evaluación bilateral.\n• Posición del paciente: AP axial con angulación caudal de 30° o 37°." },
+            { word: "Rhese (Portátil)", category: "Cráneo y Cara", trans: "• Tipo: Crítico\n• Indicaciones: Fisuras o patología en el conducto óptico; evaluación portátil.\n• Posición del paciente: Oblicua de órbita contra el chasis." },
+            { word: "SMV Submentovertex (En Carga)", category: "Cráneo y Cara", trans: "• Tipo: Funcional\n• Indicaciones: Base de cráneo, arcos cigomáticos, senos esfenoidales; evaluación en carga.\n• Posición del paciente: Submentovertex, cabeza hiper-extendida." },
+            { word: "Lateral Cráneo (Unilateral)", category: "Cráneo y Cara", trans: "• Tipo: Estándar\n• Indicaciones: Fracturas de la calota craneal, silla turca; evaluación unilateral.\n• Posición del paciente: Lateral pura." },
+            { word: "AP Cervical (Unilateral)", category: "Columna Cervical", trans: "• Tipo: Estándar\n• Indicaciones: Dolor cervical localizado, presencia de costillas cervicales; evaluación unilateral.\n• Posición del paciente: AP con angulación cefálica de 15°." },
+            { word: "Lateral Cervical (Portátil)", category: "Columna Cervical", trans: "• Tipo: Crítico\n• Indicaciones: Desalineación, latigazo, trauma cervical agudo; evaluación portátil inmediata en camilla.\n• Posición del paciente: Lateral horizontal con rayo transverso." },
+            { word: "Odontoides (En Carga)", category: "Columna Cervical", trans: "• Tipo: Funcional\n• Indicaciones: Estabilidad intrínseca C1-C2; evaluación en carga activa.\n• Posición del paciente: Bipedestación con boca abierta." },
+            { word: "Swimmer / Nadador (Portátil)", category: "Columna Cervical", trans: "• Tipo: Crítico\n• Indicaciones: Visualización de la transición C7-T1 cuando los hombros la tapan; evaluación portátil.\n• Posición del paciente: Lateral especial con un brazo elevado." },
+            { word: "Oblicua Cervical (En Carga)", category: "Columna Cervical", trans: "• Tipo: Funcional\n• Indicaciones: Agujeros de conjunción o forámenes intervertebrales; evaluación en bipedestación.\n• Posición del paciente: Oblicua a 45°." },
+            { word: "Flexión / Extensión Cervical (Pediátrica)", category: "Columna Cervical", trans: "• Tipo: Funcional\n• Indicaciones: Inestabilidad ligamentosa, subluxación; evaluación pediátrica controlada.\n• Posición del paciente: Dinámica máxima flexión y extensión." },
+            { word: "PA Tórax (Bilateral)", category: "Tórax", trans: "• Tipo: Estándar\n• Indicaciones: Neumonía, cardiomegalia, derrame; evaluación simétrica pulmonar estándar.\n• Posición del paciente: PA erecto, hombros adelante." },
+            { word: "Lateral Tórax (Portátil)", category: "Tórax", trans: "• Tipo: Crítico\n• Indicaciones: Paciente crítico de UCI, control de catéteres; evaluación portátil lateral.\n• Posición del paciente: Decúbito lateral o rayo horizontal." },
+            { word: "Lordótica Tórax (En Carga)", category: "Tórax", trans: "• Tipo: Especializado\n• Indicaciones: Ápices pulmonares libres de clavículas, masas apicales; evaluación de pie.\n• Posición del paciente: Oblicua lordótica." },
+            { word: "Oblicua Tórax (Pediátrica)", category: "Tórax", trans: "• Tipo: Especializado\n• Indicaciones: Silueta cardíaca, lesiones costales oblicuas; evaluación pediátrica.\n• Posición del paciente: Oblicua." },
+            { word: "Decúbito Lateral Tórax (Dinámica)", category: "Tórax", trans: "• Tipo: Dinámico\n• Indicaciones: Pequeños derrames pleurales libres o neumotórax; evaluación dinámica.\n• Posición del paciente: Decúbito lateral con rayo horizontal." },
+            { word: "Abdomen AP (Bilateral)", category: "Abdomen", trans: "• Tipo: Estándar\n• Indicaciones: Dolor abdominal difuso, masas corporales; evaluación anatómica bilateral.\n• Posición del paciente: AP supino." },
+            { word: "Abdomen PA (Portátil)", category: "Abdomen", trans: "• Tipo: Crítico\n• Indicaciones: Aire libre intraperitoneal, obstrucción intestinal; evaluación portátil en cama.\n• Posición del paciente: PA según condición." },
+            { word: "Abdomen Lateral (En Carga)", category: "Abdomen", trans: "• Tipo: Funcional\n• Indicaciones: Calcificaciones aórticas, espacio retroperitoneal; evaluación en carga.\n• Posición del paciente: Lateral erecto." },
+            { word: "Abdomen Oblicua (Pediátrica)", category: "Abdomen", trans: "• Tipo: Especializado\n• Indicaciones: Masas abdominales infantiles, invaginación; evaluación pediátrica.\n• Posición del paciente: Oblicua." },
+            { word: "AP Pelvis (En Carga)", category: "Pelvis y Cadera", trans: "• Tipo: Funcional\n• Indicaciones: Desgaste articular asimétrico, dismetría pélvica; evaluación funcional de pie.\n• Posición del paciente: AP bipedestación." },
+            { word: "Frog-Leg / Rana (Pediátrica)", category: "Pelvis y Cadera", trans: "• Tipo: Especializado\n• Indicaciones: Displasia congénita de cadera, enfermedad de Perthes; evaluación pediátrica bilateral.\n• Posición del paciente: Caderas en flexión y abducción de 45°." },
+            { word: "Axial de Cadera (Portátil)", category: "Pelvis y Cadera", trans: "• Tipo: Crítico\n• Indicaciones: Fractura del cuello femoral intra-operatoria; evaluación portátil en quirófano.\n• Posición del paciente: Decúbito supino con pierna contralateral elevada." },
+            { word: "Inlet de Pelvis (Trauma)", category: "Pelvis y Cadera", trans: "• Tipo: Trauma\n• Indicaciones: Desplazamientos anteroposteriores del anillo pélvico; evaluación de trauma quirúrgico.\n• Posición del paciente: AP con angulación caudal de 40°." },
+            { word: "Outlet de Pelvis (Trauma)", category: "Pelvis y Cadera", trans: "• Tipo: Trauma\n• Indicaciones: Fracturas de las ramas pubianas e isquiáticas; evaluación de trauma quirúrgico.\n• Posición del paciente: AP con angulación cefálica de 20-35° (hombres) o 30-45° (mujeres)." },
+            { word: "AP Clavícula (Urgencias)", category: "Miembro Superior", trans: "• Tipo: Estándar\n• Indicaciones: Fractura del tercio medio o distal de la clavícula; evaluación rápida de urgencias.\n• Posición del paciente: AP supino o erecto." },
+            { word: "Axial de Hombro (Especial)", category: "Miembro Superior", trans: "• Tipo: Especializado\n• Indicaciones: Relación de la cabeza humeral con la cavidad glenoidea; evaluación axial.\n• Posición del paciente: Ínfero-superior o súperomedial." },
+            { word: "AP Húmero (Adulto)", category: "Miembro Superior", trans: "• Tipo: Estándar\n• Indicaciones: Fracturas diafisarias del húmero, sospecha de quistes; evaluación del adulto.\n• Posición del paciente: AP longitudinal." },
+            { word: "AP Antebrazo (Trauma)", category: "Miembro Superior", trans: "• Tipo: Estándar\n• Indicaciones: Fracturas combinadas de radio y cúbito (Galeazzi/Monteggia); evaluación de trauma.\n• Posición del paciente: AP con mano en supinación absoluta." },
+            { word: "Skyline / Tangencial de Rótula (Postquirúrgica)", category: "Miembro Inferior", trans: "• Tipo: Especializado\n• Indicaciones: Subluxación femoropatelar, alineación de rótula; evaluación postquirúrgica.\n• Posición del paciente: Tangencial con rodilla flexionada." },
+            { word: "AP Fémur (Adulto)", category: "Miembro Inferior", trans: "• Tipo: Estándar\n• Indicaciones: Traumatismos de muslo, artropatías óseas; evaluación de adulto.\n• Posición del paciente: AP longitudinal abarcando articulación proximal o distal." },
+            { word: "Axial de Calcáneo (Bilateral)", category: "Miembro Inferior", trans: "• Tipo: Estándar\n• Indicaciones: Fractura por caída de altura (impactación de calcáneo); evaluación bilateral comparativa.\n• Posición del paciente: Plantodorsal axial con angulación de 40°." }
+        ];
+
+        let currentIndex = 0;
+        let correctCount = 0;
+        let totalStudied = 0;
+        let filteredCards = [...FLASHCARDS];
+        let categoryStats = {};
+        let progressHistory = [];
+        let progressChart = null;
+
+        function init() {
+            document.getElementById('totalCount').textContent = FLASHCARDS.length;
+            loadCategories();
+            updateCard();
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            initializeChart();
+            updateCategoryStats();
+            updateStats();
+        }
+
+        function loadCategories() {
+            const categories = [...new Set(FLASHCARDS.map(c => c.category))].sort();
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = '';
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn';
+                btn.textContent = cat;
+                btn.onclick = () => filterCategory(btn, cat);
+                container.appendChild(btn);
+            });
+        }
+
+        function filterCategory(btn, category) {
+            btn.classList.toggle('active');
+            const active = document.querySelectorAll('.category-btn.active');
+            if (active.length === 0) {
+                filteredCards = [...FLASHCARDS];
+            } else {
+                const selected = Array.from(active).map(b => b.textContent);
+                filteredCards = FLASHCARDS.filter(c => selected.includes(c.category));
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase();
+            if (query === '') {
+                filteredCards = [...FLASHCARDS];
+            } else {
+                filteredCards = FLASHCARDS.filter(c => c.word.toLowerCase().includes(query) || c.trans.toLowerCase().includes(query));
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function updateCard() {
+            const cardElement = document.getElementById('mainCard');
+            // Quitamos la rotación antes de cambiar el texto para evitar parpadeos visuales
+            cardElement.classList.remove('flipped');
+
+            if (filteredCards.length === 0) {
+                document.getElementById('cardCategory').textContent = "VACÍO";
+                document.getElementById('cardWord').textContent = "Sin Resultados";
+                document.getElementById('cardTranslation').textContent = "Prueba modificando tus filtros o términos de búsqueda.";
+                return;
+            }
+            const card = filteredCards[currentIndex];
+            document.getElementById('cardCategory').textContent = card.category;
+            document.getElementById('cardWord').textContent = card.word;
+            document.getElementById('cardTranslation').textContent = card.trans;
+            
+            updateProgressText();
+            updateNavigation();
+            updateProgressBar();
+        }
+
+        // CONTROL ULTRA FLUIDO BASADO EXCLUSIVAMENTE EN CLASES CSS
+        function flipCard() {
+            if (filteredCards.length === 0) return;
+            document.getElementById('mainCard').classList.toggle('flipped');
+        }
+
+        function markCard(difficulty) {
+            if (filteredCards.length === 0) return;
+            if (difficulty === 'good' || difficulty === 'easy') correctCount++;
+            totalStudied++;
+            
+            const card = filteredCards[currentIndex];
+            if (!categoryStats[card.category]) {
+                categoryStats[card.category] = { total: 0, correct: 0 };
+            }
+            categoryStats[card.category].total++;
+            if (difficulty === 'good' || difficulty === 'easy') {
+                categoryStats[card.category].correct++;
+            }
+            
+            updateStats();
+            updateCategoryStats();
+            
+            if (currentIndex < filteredCards.length - 1) {
+                currentIndex++;
+                updateCard();
+            } else {
+                showCompletion();
+            }
+        }
+
+        function previousCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        }
+
+        function nextCard() {
+            if (currentIndex < filteredCards.length - 1) {
+                currentIndex++;
+                updateCard();
+            }
+        }
+
+        function updateStats() {
+            const accuracy = totalStudied > 0 ? Math.round((correctCount / totalStudied) * 100) : 0;
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('accuracyPercent').textContent = accuracy + '%';
+            document.getElementById('sessionCount').textContent = totalStudied;
+            document.getElementById('totalWords').textContent = totalStudied;
+            document.getElementById('correctWords').textContent = correctCount;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            document.getElementById('masteryRate').textContent = Math.round((correctCount / FLASHCARDS.length) * 100) + '%';
+            progressHistory.push({time: new Date().getTime(), correct: correctCount, total: totalStudied});
+            updateChart();
+        }
+
+        function updateCategoryStats() {
+            const container = document.getElementById('categoryStats');
+            container.innerHTML = '';
+            
+            const allCategories = [...new Set(FLASHCARDS.map(c => c.category))];
+            allCategories.forEach(cat => {
+                if(!categoryStats[cat]) categoryStats[cat] = { total: 0, correct: 0 };
+            });
+
+            Object.entries(categoryStats).forEach(([cat, stats]) => {
+                const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+                const row = document.createElement('div');
+                row.className = 'category-row';
+                row.innerHTML = `
+                    <span class="category-name">${cat}</span>
+                    <div class="category-stats">
+                        <span>Vistas: ${stats.total}</span>
+                        <span>Memorizadas: ${stats.correct}</span>
+                        <span style="color:#22d3ee;font-weight:700">${accuracy}%</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function updateProgressText() {
+            if (filteredCards.length === 0) {
+                document.getElementById('progressText').textContent = "0 de 0";
+                return;
+            }
+            document.getElementById('progressText').textContent = `${currentIndex + 1} de ${filteredCards.length}`;
+        }
+
+        function updateProgressBar() {
+            const percent = filteredCards.length > 0 ? ((currentIndex + 1) / filteredCards.length) * 100 : 0;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentIndex === 0 || filteredCards.length === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === filteredCards.length - 1 || filteredCards.length === 0;
+        }
+
+        function setStudyMode() {
+            document.getElementById('studyMode').style.display = 'flex';
+            document.getElementById('listMode').style.display = 'none';
+        }
+
+        function setListMode() {
+            document.getElementById('studyMode').style.display = 'none';
+            document.getElementById('listMode').style.display = 'block';
+            renderList();
+        }
+
+        function renderList() {
+            const container = document.getElementById('wordList');
+            container.innerHTML = '';
+            filteredCards.forEach((card, idx) => {
+                const item = document.createElement('div');
+                item.className = 'word-item';
+                item.innerHTML = `<div><div class="word-name">${card.word} <span style="font-size:11px; font-weight:normal; color:#64748b;">[${card.category}]</span></div><div class="word-trans">${card.trans}</div></div>`;
+                item.onclick = () => {
+                    currentIndex = idx;
+                    setStudyMode();
+                    updateCard();
+                };
+                container.appendChild(item);
+            });
+        }
+
+        function showCompletion() {
+            const accuracy = totalStudied > 0 ? Math.round((correctCount / totalStudied) * 100) : 0;
+            alert(`🎉 ¡Excelente! Has revisado todas las proyecciones seleccionadas en esta ronda.\n\n🩻 Evaluaciones: ${totalStudied}\n✅ Correctas: ${correctCount}\n🎯 Retención: ${accuracy}%`);
+        }
+
+        function resetProgress() {
+            if(confirm("¿Estás seguro de que deseas reiniciar las estadísticas y progreso de la sesión actual?")) {
+                currentIndex = 0;
+                correctCount = 0;
+                totalStudied = 0;
+                filteredCards = [...FLASHCARDS];
+                categoryStats = {};
+                progressHistory = [];
+                document.getElementById('searchInput').value = '';
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                updateStats();
+                updateCategoryStats();
+                updateCard();
+                setStudyMode();
+            }
+        }
+
+        function shuffleCards() {
+            for (let i = filteredCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+            alert('🔀 Tarjetas mezcladas de forma aleatoria.');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            if (tab === 'progress') setTimeout(() => updateChart(), 100);
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('progressChart');
+            if (!ctx) return;
+            progressChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Inicio'],
+                    datasets: [{
+                        label: 'Curva de Retención de Posiciones (%)',
+                        data: [0],
+                        borderColor: '#22d3ee',
+                        backgroundColor: 'rgba(34, 211, 238, 0.05)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true } },
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        function updateChart() {
+            if (!progressChart || progressHistory.length === 0) return;
+            progressChart.data.labels = progressHistory.map((_, i) => `${i+1}`);
+            progressChart.data.datasets[0].data = progressHistory.map(h => Math.round((h.correct / h.total) * 100));
+            progressChart.update();
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
